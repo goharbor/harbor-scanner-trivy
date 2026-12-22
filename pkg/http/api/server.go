@@ -32,22 +32,9 @@ func NewServer(config etc.API, handler http.Handler) (server *Server, err error)
 	}
 
 	if config.IsTLSEnabled() {
+		// TLS 1.3 with Go's default groups (X25519MLKEM768 first); fips140 mode limits them to approved ones.
 		server.server.TLSConfig = &tls.Config{
-			MinVersion: tls.VersionTLS12,
-			// The API server prefers elliptic curves which have assembly implementations
-			// to ensure performance under heavy loads.
-			CurvePreferences: []tls.CurveID{
-				tls.CurveP256,
-				tls.CurveP384,
-			},
-			// The API server only supports cipher suites which use ECDHE (forward secrecy)
-			// and does not support weak cipher suites that use RC4, 3DES or CBC.
-			CipherSuites: []uint16{
-				tls.TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384,
-				tls.TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,
-				tls.TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256,
-				tls.TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,
-			},
+			MinVersion: tls.VersionTLS13,
 		}
 
 		if len(config.ClientCAs) > 0 {
